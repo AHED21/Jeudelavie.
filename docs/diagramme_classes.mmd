@@ -1,7 +1,7 @@
 classDiagram
-    namespace Composant {
+    namespace Metier {
         class EtatCellule {
-            <<abstraite>>
+            <<abstract>>
             +estVivant()* bool
             +suivant(Regle regle, int voisinsVivants)* EtatCellule
         }
@@ -32,11 +32,8 @@ classDiagram
             +voisinsVivants(size_t ligne, size_t colonne) int
             +evoluer(Regle regle) bool
         }
-    }
-
-    namespace Interface {
         class Regle {
-            <<abstraite>>
+            <<abstract>>
             +survit(int voisinsVivants)* bool
             +nait(int voisinsVivants)* bool
         }
@@ -44,8 +41,21 @@ classDiagram
             +survit(int voisinsVivants) bool
             +nait(int voisinsVivants) bool
         }
+        class Jeu {
+            -Grille grille_
+            -unique_ptr~Regle~ regle_
+            -size_t iteration_
+            -bool stable_
+            +avancer() bool
+            +grille() Grille
+            +iteration() size_t
+            +estStable() bool
+        }
+    }
+
+    namespace Presentation {
         class ModeExecution {
-            <<abstraite>>
+            <<abstract>>
             +executer(Jeu jeu)* void
         }
         class ModeConsole {
@@ -64,27 +74,6 @@ classDiagram
         class VueGrille {
             +actualiser(Grille grille, float marge) void
         }
-    }
-
-    namespace Service {
-        class Jeu {
-            -Grille grille_
-            -unique_ptr~Regle~ regle_
-            -size_t iteration_
-            -bool stable_
-            +avancer() bool
-            +grille() Grille
-            +iteration() size_t
-            +estStable() bool
-        }
-        class LecteurGrille {
-            +lire(istream flux) Grille
-            +lireFichier(path chemin) Grille
-        }
-        class EcrivainGrille {
-            +ecrire(ostream flux, Grille grille) void
-            +ecrireFichier(path chemin, Grille grille) void
-        }
         class Options {
             +Mode mode
             +path fichierEntree
@@ -93,6 +82,17 @@ classDiagram
             +milliseconds delai
             +analyser(vector~string~ arguments)$ Options
             +aide()$ string
+        }
+    }
+
+    namespace Donnees {
+        class LecteurGrille {
+            +lire(istream flux) Grille
+            +lireFichier(path chemin) Grille
+        }
+        class EcrivainGrille {
+            +ecrire(ostream flux, Grille grille) void
+            +ecrireFichier(path chemin, Grille grille) void
         }
     }
 

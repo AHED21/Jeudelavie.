@@ -22,18 +22,18 @@ sequenceDiagram
         MC->>J: avancer()
         J->>G: evoluer(regle)
         loop chaque cellule (phase 1 : preparer)
-            G->>G: compterVoisins(ligne, colonne)
+            G->>G: voisinsVivants(ligne, colonne)
             G->>C: preparer(regle, voisinsVivants)
             C->>E: suivant(regle, voisinsVivants)
             E->>R: survit(v) ou nait(v)
             R-->>E: bool
-            E-->>C: prochain etat
+            E-->>C: prochain état
         end
         loop chaque cellule (phase 2 : appliquer)
             G->>C: appliquer()
         end
-        G-->>J: true si au moins une cellule a change
+        G-->>J: true si au moins une cellule a changé
         J-->>MC: true (ou false si l'automate est stable)
         MC->>W: ecrireFichier(iteration_NNNN.txt, grille)
     end
-    MC-->>U: message de fin et dossier de resultats
+    MC-->>U: message de fin et dossier de résultats
