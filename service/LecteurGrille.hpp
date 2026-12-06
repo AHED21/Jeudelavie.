@@ -4,7 +4,7 @@
 #include <istream>
 #include <stdexcept>
 
-#include "Grille.hpp"
+#include "composant/Grille.hpp"
 
 // Erreur levée quand le fichier d'entrée est mal écrit.
 class ErreurFormat : public std::runtime_error {

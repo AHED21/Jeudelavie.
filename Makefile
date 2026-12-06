@@ -1,22 +1,24 @@
 # Compilation du projet. Une seule commande : make
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -I. -Iinclude -Icomposant -Isercice -IInterface
+CXXFLAGS = -std=c++17 -Wall -Wextra -I.
 SFML = -lsfml-graphics -lsfml-window -lsfml-system
 
-# Classes du jeu, sans affichage graphique.
-COEUR = composant/EtatCellule.cpp composant/Cellule.cpp composant/Grille.cpp \
-        sercice/Jeu.cpp sercice/LecteurGrille.cpp sercice/EcrivainGrille.cpp \
-        sercice/Options.cpp sercice/TestGrille.cpp Interface/ModeConsole.cpp
+COMPOSANT = composant/EtatCellule.cpp composant/Cellule.cpp composant/Grille.cpp
 
-# Affichage graphique SFML.
-GRAPHIQUE = Interface/ModeGraphique.cpp Interface/VueGrille.cpp
+SERVICE = service/Jeu.cpp service/LecteurGrille.cpp service/EcrivainGrille.cpp \
+          service/Options.cpp service/TestGrille.cpp
+
+INTERFACE = interface/ModeConsole.cpp
+INTERFACE_SFML = interface/ModeGraphique.cpp interface/VueGrille.cpp
+
+COEUR = $(COMPOSANT) $(SERVICE) $(INTERFACE)
 
 .PHONY: all test clean
 
 all: jeu_de_la_vie
 
-jeu_de_la_vie: main.cpp $(COEUR) $(GRAPHIQUE)
-	$(CXX) $(CXXFLAGS) main.cpp $(COEUR) $(GRAPHIQUE) -o jeu_de_la_vie $(SFML)
+jeu_de_la_vie: main.cpp $(COEUR) $(INTERFACE_SFML)
+	$(CXX) $(CXXFLAGS) main.cpp $(COEUR) $(INTERFACE_SFML) -o jeu_de_la_vie $(SFML)
 
 tests_jeu: tests/tests.cpp $(COEUR)
 	$(CXX) $(CXXFLAGS) tests/tests.cpp $(COEUR) -o tests_jeu

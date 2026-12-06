@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <ostream>
 
-#include "Grille.hpp"
+#include "composant/Grille.hpp"
 
 // Écrit une grille dans le même format que le fichier d'entrée.
 class EcrivainGrille {

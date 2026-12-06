@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 
-#include "Grille.hpp"
+#include "composant/Grille.hpp"
 
 // Dessine un carré blanc par cellule vivante.
 // Une cellule mesure une unité : c'est la vue de la fenêtre qui met à l'échelle.

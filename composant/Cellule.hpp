@@ -1,6 +1,6 @@
 #pragma once
 
-#include "EtatCellule.hpp"
+#include "composant/EtatCellule.hpp"
 
 // Une cellule de la grille avec mise à jour en deux temps.
 class Cellule {

@@ -6,12 +6,12 @@
 #include <utility>
 #include <vector>
 
-#include "Jeu.hpp"
-#include "LecteurGrille.hpp"
-#include "ModeConsole.hpp"
-#include "ModeGraphique.hpp"
-#include "Options.hpp"
-#include "TestGrille.hpp"
+#include "service/Jeu.hpp"
+#include "service/LecteurGrille.hpp"
+#include "interface/ModeConsole.hpp"
+#include "interface/ModeGraphique.hpp"
+#include "service/Options.hpp"
+#include "service/TestGrille.hpp"
 
 namespace {
 // Crée le mode demandé : console ou graphique.

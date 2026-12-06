@@ -1,4 +1,4 @@
-#include "Grille.hpp"
+#include "composant/Grille.hpp"
 #include <stdexcept>
 
 Grille::Grille(std::size_t lignes, std::size_t colonnes)

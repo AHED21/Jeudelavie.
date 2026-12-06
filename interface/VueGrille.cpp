@@ -1,4 +1,4 @@
-#include "VueGrille.hpp"
+#include "interface/VueGrille.hpp"
 
 void VueGrille::actualiser(const Grille& grille, float marge) {
     carres_.clear();

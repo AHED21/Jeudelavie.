@@ -7,12 +7,12 @@
 #include <utility>
 #include <vector>
 
-#include "Grille.hpp"
-#include "Jeu.hpp"
-#include "LecteurGrille.hpp"
-#include "Options.hpp"
-#include "Regle.hpp"
-#include "TestGrille.hpp"
+#include "composant/Grille.hpp"
+#include "service/Jeu.hpp"
+#include "service/LecteurGrille.hpp"
+#include "service/Options.hpp"
+#include "service/Regle.hpp"
+#include "service/TestGrille.hpp"
 
 namespace {
 

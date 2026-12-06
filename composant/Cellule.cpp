@@ -1,4 +1,4 @@
-#include "Cellule.hpp"
+#include "composant/Cellule.hpp"
 
 namespace {
 const EtatCellule& etatPour(bool vivante) {

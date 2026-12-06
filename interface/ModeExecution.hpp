@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Jeu.hpp"
+#include "service/Jeu.hpp"
 
 // Façon de faire tourner une partie : en console ou en graphique.
 class ModeExecution {

@@ -1,5 +1,5 @@
-#include "EtatCellule.hpp"
-#include "Regle.hpp"
+#include "composant/EtatCellule.hpp"
+#include "service/Regle.hpp"
 
 const EtatVivant& EtatVivant::instance() {
     static const EtatVivant etat;

@@ -4,7 +4,7 @@
 #include <chrono>
 #include <cstddef>
 
-#include "ModeExecution.hpp"
+#include "interface/ModeExecution.hpp"
 
 // Affiche la simulation dans une fenêtre SFML.
 // Haut = plus rapide, Bas = plus lent, Espace = pause, Échap = quitter.

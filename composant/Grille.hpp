@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <vector>
 
-#include "Cellule.hpp"
+#include "composant/Cellule.hpp"
 
 class Regle;
 

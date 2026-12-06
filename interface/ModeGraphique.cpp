@@ -1,10 +1,10 @@
-#include "ModeGraphique.hpp"
+#include "interface/ModeGraphique.hpp"
 
 #include <optional>
 #include <stdexcept>
 #include <string>
 
-#include "VueGrille.hpp"
+#include "interface/VueGrille.hpp"
 
 namespace {
 const int delaiMin = 10;              // millisecondes entre deux générations

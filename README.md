@@ -67,19 +67,20 @@ Le programme renvoie 0 si la grille obtenue est conforme, 1 sinon, 2 en cas d'er
 
 ## Organisation des fichiers
 
-```
-include/   les classes (.hpp)
-src/       leur code (.cpp)
-tests/     les tests unitaires
-exemples/  des grilles de départ
-docs/      les diagrammes
-main.cpp   le programme principal
-```
+- composant/ : les composants du jeu, cellules, états et grille
+- service/ : la logique, jeu, règles, options, lecture et écriture des grilles
+- interface/ : les modes d'exécution et l'affichage
+- tests/ : les tests unitaires
+- exemples/ : des grilles de départ
+- docs/ : les diagrammes
+- main.cpp : le programme principal
+
+Chaque classe a son fichier .hpp et son fichier .cpp dans le même dossier.
 
 Les classes sont réparties en trois couches :
 
-- **Composant** : `EtatCellule`, `EtatVivant`, `EtatMort`, `Cellule`, `Grille`
-- **Service** : `Jeu`, `LecteurGrille`, `EcrivainGrille`, `Options`
-- **Interface** : `Regle`, `RegleConway`, `ModeExecution`, `ModeConsole`, `ModeGraphique`, `VueGrille`
+- composant : EtatCellule, EtatVivant, EtatMort, Cellule, Grille
+- service : Jeu, Regle, RegleConway, Options, LecteurGrille, EcrivainGrille
+- interface : ModeExecution, ModeConsole, ModeGraphique, VueGrille
 
-Les diagrammes de classes, de séquence et d'activité sont dans [docs/diagrammes.md](docs/diagrammes.md).
+Les diagrammes sont dans docs/diagrammes.md

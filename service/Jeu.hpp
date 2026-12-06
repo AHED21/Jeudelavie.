@@ -3,8 +3,8 @@
 #include <cstddef>
 #include <memory>
 
-#include "Grille.hpp"
-#include "Regle.hpp"
+#include "composant/Grille.hpp"
+#include "service/Regle.hpp"
 
 // Fait tourner la simulation. Ne connaît ni la console ni SFML.
 class Jeu {

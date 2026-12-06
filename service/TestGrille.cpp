@@ -1,4 +1,4 @@
-#include "TestGrille.hpp"
+#include "service/TestGrille.hpp"
 
 bool verifierGrille(Grille initiale, const Grille& attendue, std::size_t iterations, const Regle& regle) {
     for (std::size_t i = 0; i < iterations; ++i)

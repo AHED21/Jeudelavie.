@@ -4,8 +4,8 @@
 #include <filesystem>
 #include <ostream>
 
-#include "EcrivainGrille.hpp"
-#include "ModeExecution.hpp"
+#include "service/EcrivainGrille.hpp"
+#include "interface/ModeExecution.hpp"
 
 // Écrit chaque itération dans un fichier du dossier <fichier>_out.
 class ModeConsole : public ModeExecution {
