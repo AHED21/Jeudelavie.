@@ -1,122 +1,213 @@
 # Diagrammes du projet
 
+Les classes sont rangees en trois couches, qui correspondent aux dossiers du projet : composant, service et interface.
+
+La fonction verifierGrille, declaree dans service/TestGrille.hpp, n'apparait pas dans le diagramme : c'est une fonction libre, pas une classe.
+
 ## Diagramme de classes
 
 ```mermaid
 classDiagram
-    namespace Metier {
-        class EtatCellule {
-            <<abstract>>
-            +estVivant()* bool
-            +suivant(Regle regle, int voisinsVivants)* EtatCellule
-        }
-        class EtatVivant {
-            +instance()$ EtatVivant
-            +estVivant() bool
-            +suivant(Regle regle, int voisinsVivants) EtatCellule
-        }
-        class EtatMort {
-            +instance()$ EtatMort
-            +estVivant() bool
-            +suivant(Regle regle, int voisinsVivants) EtatCellule
-        }
-        class Cellule {
-            -EtatCellule* etat_
-            -EtatCellule* prochain_
-            +estVivante() bool
-            +definirVivante(bool vivante) void
-            +preparer(Regle regle, int voisinsVivants) void
-            +appliquer() bool
-        }
-        class Grille {
-            -size_t lignes_
-            -size_t colonnes_
-            -vector~Cellule~ cellules_
-            +estVivante(size_t ligne, size_t colonne) bool
-            +definir(size_t ligne, size_t colonne, bool vivante) void
-            +voisinsVivants(size_t ligne, size_t colonne) int
-            +evoluer(Regle regle) bool
-        }
-        class Regle {
-            <<abstract>>
-            +survit(int voisinsVivants)* bool
-            +nait(int voisinsVivants)* bool
-        }
-        class RegleConway {
-            +survit(int voisinsVivants) bool
-            +nait(int voisinsVivants) bool
-        }
-        class Jeu {
-            -Grille grille_
-            -unique_ptr~Regle~ regle_
-            -size_t iteration_
-            -bool stable_
-            +avancer() bool
-            +grille() Grille
-            +iteration() size_t
-            +estStable() bool
-        }
+    direction TB
+
+    %% ===== Composants =====
+    class Jeu {
+        -Grille grille_
+        -unique_ptr~IRegle~ regle_
+        -int iteration_
+        -bool stable_
+        +Jeu(Grille, unique_ptr~IRegle~)
+        +avancer() void
+        +estStable() bool
+        +getIteration() int
+        +getGrille() Grille
+    }
+    class Grille {
+        -int lignes_
+        -int colonnes_
+        -vector~Cellule~ cellules_
+        +Grille(int lignes, int colonnes)
+        +getLignes() int
+        +getColonnes() int
+        +getCellule(int l, int c) Cellule
+        +compterVoisinesVivantes(int l, int c) int
+        +actualiser() bool
+        +operator==(Grille) bool
+    }
+    class Cellule {
+        -IEtatCellule* etat_
+        -IEtatCellule* etatSuivant_
+        +Cellule()
+        +estVivante() bool
+        +getEtat() IEtatCellule
+        +preparer(IEtatCellule) void
+        +actualiser() bool
     }
 
-    namespace Presentation {
-        class ModeExecution {
-            <<abstract>>
-            +executer(Jeu jeu)* void
-        }
-        class ModeConsole {
-            -path dossier_
-            -size_t iterationsMax_
-            -EcrivainGrille ecrivain_
-            +executer(Jeu jeu) void
-            +dossierPour(path fichierEntree)$ path
-        }
-        class ModeGraphique {
-            -milliseconds delai_
-            -size_t iterationsMax_
-            -bool enPause_
-            +executer(Jeu jeu) void
-        }
-        class VueGrille {
-            +actualiser(Grille grille, float marge) void
-        }
-        class Options {
-            +Mode mode
-            +path fichierEntree
-            +path fichierAttendu
-            +size_t iterations
-            +milliseconds delai
-            +analyser(vector~string~ arguments)$ Options
-            +aide()$ string
-        }
+    %% ===== Interfaces =====
+    class IEtatCellule {
+        <<interface>>
+        +estVivante() bool*
+    }
+    class IRegle {
+        <<interface>>
+        +prochainEtat(IEtatCellule, int voisines) IEtatCellule*
+    }
+    class ILecteurGrille {
+        <<interface>>
+        +lire(string chemin) Grille*
+    }
+    class IEcrivainGrille {
+        <<interface>>
+        +ecrire(Grille, string chemin) void*
+    }
+    class IModeExecution {
+        <<interface>>
+        +executer(Jeu) void*
     }
 
-    namespace Donnees {
-        class LecteurGrille {
-            +lire(istream flux) Grille
-            +lireFichier(path chemin) Grille
-        }
-        class EcrivainGrille {
-            +ecrire(ostream flux, Grille grille) void
-            +ecrireFichier(path chemin, Grille grille) void
-        }
+    %% ===== Services =====
+    class EtatVivant {
+        +instance() EtatVivant$
+        +estVivante() bool
+    }
+    class EtatMort {
+        +instance() EtatMort$
+        +estVivante() bool
+    }
+    class RegleConway {
+        +prochainEtat(IEtatCellule, int voisines) IEtatCellule
+    }
+    class LecteurFichierGrille {
+        +lire(string chemin) Grille
+        +lire(istream) Grille
+    }
+    class EcrivainFichierGrille {
+        +ecrire(Grille, string chemin) void
+        +ecrire(Grille, ostream) void
+    }
+    class ModeConsole {
+        -IEcrivainGrille ecrivain_
+        -int nbIterations_
+        -string dossierSortie_
+        +ModeConsole(IEcrivainGrille, int, string)
+        +executer(Jeu) void
+    }
+    class ModeGraphique {
+        -int delaiMs_
+        +ModeGraphique(int delaiMs)
+        +executer(Jeu) void
+    }
+    class Application {
+        -unique_ptr~ILecteurGrille~ lecteur_
+        -unique_ptr~IModeExecution~ mode_
+        +lancer(int argc, char** argv) int
+    }
+    class TestUnitaire {
+        +verifier(Grille initiale, Grille attendue, int n) bool
     }
 
-    EtatCellule <|-- EtatVivant
-    EtatCellule <|-- EtatMort
-    Regle <|-- RegleConway
-    ModeExecution <|-- ModeConsole
-    ModeExecution <|-- ModeGraphique
+    %% ===== Relations =====
+    Jeu *-- Grille : possède
+    Grille *-- "n" Cellule : possède
+    Cellule --> IEtatCellule : état courant
+    Jeu o-- IRegle : utilise
 
-    Cellule --> EtatCellule : etat_ et prochain_ (pointeurs non possedes)
-    Grille "1" *-- "many" Cellule
-    Jeu "1" *-- "1" Grille
-    Jeu "1" *-- "1" Regle
-    ModeConsole "1" *-- "1" EcrivainGrille
+    IEtatCellule <|.. EtatVivant
+    IEtatCellule <|.. EtatMort
+    IRegle <|.. RegleConway
+    ILecteurGrille <|.. LecteurFichierGrille
+    IEcrivainGrille <|.. EcrivainFichierGrille
+    IModeExecution <|.. ModeConsole
+    IModeExecution <|.. ModeGraphique
 
-    EtatCellule ..> Regle : interroge
-    ModeConsole ..> Jeu : executer
-    ModeGraphique ..> Jeu : executer
-    ModeGraphique ..> VueGrille : dessine avec
-    VueGrille ..> Grille : lit
-    LecteurGrille ..> Grille : construit
-    EcrivainGrille ..> Grille : ecrit
+    Application o-- ILecteurGrille
+    Application o-- IModeExecution
+    ModeConsole --> IEcrivainGrille
+    ModeConsole ..> Jeu
+    ModeGraphique ..> Jeu
+    TestUnitaire ..> Jeu
+    TestUnitaire ..> Grille
+    RegleConway ..> EtatVivant
+    RegleConway ..> EtatMort
+```
+
+## Diagramme de sequence (mode console)
+
+```mermaid
+sequenceDiagram
+    actor U as Utilisateur
+    participant M as main
+    participant O as Options
+    participant L as LecteurGrille
+    participant J as Jeu
+    participant MC as ModeConsole
+    participant G as Grille
+    participant C as Cellule
+    participant E as EtatCellule
+    participant R as Regle
+    participant W as EcrivainGrille
+
+    U->>M: lance le programme (fichier, options)
+    M->>O: analyser(arguments)
+    O-->>M: options
+    M->>L: lireFichier(chemin)
+    L-->>M: Grille
+    M->>J: Jeu(grille, RegleConway)
+    M->>MC: executer(jeu)
+    loop tant que iteration < iterationsMax et avancer() vaut true
+        MC->>J: avancer()
+        J->>G: evoluer(regle)
+        loop chaque cellule (phase 1 : preparer)
+            G->>G: voisinsVivants(ligne, colonne)
+            G->>C: preparer(regle, voisinsVivants)
+            C->>E: suivant(regle, voisinsVivants)
+            E->>R: survit(v) ou nait(v)
+            R-->>E: bool
+            E-->>C: prochain état
+        end
+        loop chaque cellule (phase 2 : appliquer)
+            G->>C: appliquer()
+        end
+        G-->>J: true si au moins une cellule a changé
+        J-->>MC: true (ou false si l'automate est stable)
+        MC->>W: ecrireFichier(iteration_NNNN.txt, grille)
+    end
+    MC-->>U: message de fin et dossier de résultats```
+
+## Diagramme d'activite
+
+```mermaid
+flowchart TD
+    A([Début]) --> B[Analyser les arguments - Options]
+    B --> C{Arguments valides ?}
+    C -- Non --> X[Afficher l'erreur et l'aide, code 2]
+    X --> Z([Fin])
+    C -- Oui --> D{Option --aide ?}
+    D -- Oui --> Y[Afficher l'aide]
+    Y --> Z
+    D -- Non --> E[Lire le fichier d'entrée - LecteurGrille]
+    E --> F{Fichier et format valides ?}
+    F -- Non --> X2[Afficher l'erreur, code 2]
+    X2 --> Z
+    F -- Oui --> H[Initialiser Jeu avec RegleConway]
+    H --> G{Mode vérification ?}
+    G -- Oui --> V[Faire évoluer n itérations et comparer à la grille attendue]
+    V --> W{Grille égale à l'attendue ?}
+    W -- Oui --> OK[Afficher OK]
+    OK --> Z
+    W -- Non --> KO[Afficher ÉCHEC, code 1]
+    KO --> Z
+    G -- Non --> I{Mode graphique ?}
+    I -- Oui --> J[Ouvrir la fenêtre SFML - ModeGraphique]
+    I -- Non --> K[Créer le dossier <nom>_out - ModeConsole]
+    J --> L
+    K --> L
+    L[Avancer d'une génération] --> N[Écrire iteration_NNNN.txt ou dessiner la grille]
+    N --> M{La grille a changé ?}
+    M -- Non --> S[Automate stable]
+    S --> Z
+    M -- Oui --> P{Nombre max d'itérations atteint ?}
+    P -- Non --> L
+    P -- Oui --> T[Fin de simulation]
+    T --> Z```
