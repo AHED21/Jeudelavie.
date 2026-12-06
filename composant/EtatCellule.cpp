@@ -12,11 +12,15 @@ const EtatMort& EtatMort::instance() {
 }
 
 const EtatCellule& EtatVivant::suivant(const Regle& regle, int voisinsVivants) const {
-    if (regle.survit(voisinsVivants)) return *this;
+    if (regle.survit(voisinsVivants)) {
+        return *this;
+    }
     return EtatMort::instance();
 }
 
 const EtatCellule& EtatMort::suivant(const Regle& regle, int voisinsVivants) const {
-    if (regle.nait(voisinsVivants)) return EtatVivant::instance();
+    if (regle.nait(voisinsVivants)) {
+        return EtatVivant::instance();
+    }
     return *this;
 }

@@ -1,15 +1,15 @@
 # Compilation du projet. Une seule commande : make
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -Iinclude
+CXXFLAGS = -std=c++17 -Wall -Wextra -I. -Iinclude -Icomposant -Isercice -IInterface
 SFML = -lsfml-graphics -lsfml-window -lsfml-system
 
 # Classes du jeu, sans affichage graphique.
-COEUR = src/EtatCellule.cpp src/Cellule.cpp src/Grille.cpp src/Jeu.cpp \
-        src/LecteurGrille.cpp src/EcrivainGrille.cpp src/ModeConsole.cpp \
-        src/TestGrille.cpp src/Options.cpp
+COEUR = composant/EtatCellule.cpp composant/Cellule.cpp composant/Grille.cpp \
+        sercice/Jeu.cpp sercice/LecteurGrille.cpp sercice/EcrivainGrille.cpp \
+        sercice/Options.cpp sercice/TestGrille.cpp Interface/ModeConsole.cpp
 
 # Affichage graphique SFML.
-GRAPHIQUE = src/ModeGraphique.cpp src/VueGrille.cpp
+GRAPHIQUE = Interface/ModeGraphique.cpp Interface/VueGrille.cpp
 
 .PHONY: all test clean
 
