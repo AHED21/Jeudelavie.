@@ -1,123 +1,135 @@
 classDiagram
-    direction TB
-
-    %% ===== Composants =====
-    class Jeu {
-        -Grille grille_
-        -unique_ptr~IRegle~ regle_
-        -int iteration_
-        -bool stable_
-        +Jeu(Grille, unique_ptr~IRegle~)
-        +avancer() void
-        +estStable() bool
-        +getIteration() int
-        +getGrille() Grille
+    namespace Composant {
+        class EtatCellule {
+            <<abstraite>>
+            +estVivant()* bool
+            +suivant(Regle regle, int voisinsVivants)* EtatCellule
+        }
+        class EtatVivant {
+            +instance()$ EtatVivant
+            +estVivant() bool
+            +suivant(Regle regle, int voisinsVivants) EtatCellule
+        }
+        class EtatMort {
+            +instance()$ EtatMort
+            +estVivant() bool
+            +suivant(Regle regle, int voisinsVivants) EtatCellule
+        }
+        class Cellule {
+            -EtatCellule* etat_
+            -EtatCellule* prochain_
+            +Cellule(bool vivante)
+            +estVivante() bool
+            +definirVivante(bool vivante) void
+            +preparer(Regle regle, int voisinsVivants) void
+            +appliquer() bool
+        }
+        class Grille {
+            -size_t lignes_
+            -size_t colonnes_
+            -vector~Cellule~ cellules_
+            +Grille(size_t lignes, size_t colonnes)
+            +lignes() size_t
+            +colonnes() size_t
+            +estVivante(size_t ligne, size_t colonne) bool
+            +definir(size_t ligne, size_t colonne, bool vivante) void
+            +voisinsVivants(size_t ligne, size_t colonne) int
+            +evoluer(Regle regle) bool
+            +operator==(Grille autre) bool
+            -index(size_t ligne, size_t colonne) size_t
+            -compterVoisins(size_t ligne, size_t colonne) int
+        }
     }
-    class Grille {
-        -int lignes_
-        -int colonnes_
-        -vector~Cellule~ cellules_
-        +Grille(int lignes, int colonnes)
-        +getLignes() int
-        +getColonnes() int
-        +getCellule(int l, int c) Cellule
-        +compterVoisinesVivantes(int l, int c) int
-        +actualiser() bool
-        +operator==(Grille) bool
+    namespace Service {
+        class Regle {
+            <<abstraite>>
+            +survit(int voisinsVivants)* bool
+            +nait(int voisinsVivants)* bool
+        }
+        class RegleConway {
+            +survit(int voisinsVivants) bool
+            +nait(int voisinsVivants) bool
+        }
+        class Jeu {
+            -Grille grille_
+            -unique_ptr~Regle~ regle_
+            -size_t iteration_
+            -bool stable_
+            +Jeu(Grille grille, unique_ptr~Regle~ regle)
+            +avancer() bool
+            +grille() Grille
+            +iteration() size_t
+            +estStable() bool
+        }
+        class LecteurGrille {
+            +lire(istream flux) Grille
+            +lireFichier(path chemin) Grille
+        }
+        class ErreurFormat {
+            <<exception>>
+        }
+        class EcrivainGrille {
+            +ecrire(ostream flux, Grille grille) void
+            +ecrireFichier(path chemin, Grille grille) void
+        }
+        class Options {
+            <<structure>>
+            +Mode mode
+            +path fichierEntree
+            +path fichierAttendu
+            +size_t iterations
+            +milliseconds delai
+            +analyser(vector~string~ arguments)$ Options
+            +aide()$ string
+        }
     }
-    class Cellule {
-        -IEtatCellule* etat_
-        -IEtatCellule* etatSuivant_
-        +Cellule()
-        +estVivante() bool
-        +getEtat() IEtatCellule
-        +preparer(IEtatCellule) void
-        +actualiser() bool
+    namespace Interface {
+        class ModeExecution {
+            <<abstraite>>
+            +executer(Jeu jeu)* void
+        }
+        class ModeConsole {
+            -path dossier_
+            -size_t iterationsMax_
+            -ostream journal_
+            -EcrivainGrille ecrivain_
+            +ModeConsole(path dossierSortie, size_t iterationsMax, ostream journal)
+            +executer(Jeu jeu) void
+            +dossierPour(path fichierEntree)$ path
+            -preparerDossier() void
+        }
+        class ModeGraphique {
+            -milliseconds delai_
+            -size_t iterationsMax_
+            -bool enPause_
+            +ModeGraphique(milliseconds delai, size_t iterationsMax)
+            +executer(Jeu jeu) void
+            -traiterEvenements(RenderWindow fenetre) void
+            -traiterTouche(Key touche, RenderWindow fenetre) void
+            -estTermine(Jeu jeu) bool
+            -actualiserTitre(RenderWindow fenetre, Jeu jeu) void
+        }
+        class VueGrille {
+            -vector~RectangleShape~ carres_
+            +actualiser(Grille grille, float marge) void
+            -draw(RenderTarget cible, RenderStates etats) void
+        }
     }
-
-    %% ===== Interfaces =====
-    class IEtatCellule {
-        <<interface>>
-        +estVivante() bool*
-    }
-    class IRegle {
-        <<interface>>
-        +prochainEtat(IEtatCellule, int voisines) IEtatCellule*
-    }
-    class ILecteurGrille {
-        <<interface>>
-        +lire(string chemin) Grille*
-    }
-    class IEcrivainGrille {
-        <<interface>>
-        +ecrire(Grille, string chemin) void*
-    }
-    class IModeExecution {
-        <<interface>>
-        +executer(Jeu) void*
-    }
-
-    %% ===== Services =====
-    class EtatVivant {
-        +instance() EtatVivant$
-        +estVivante() bool
-    }
-    class EtatMort {
-        +instance() EtatMort$
-        +estVivante() bool
-    }
-    class RegleConway {
-        +prochainEtat(IEtatCellule, int voisines) IEtatCellule
-    }
-    class LecteurFichierGrille {
-        +lire(string chemin) Grille
-        +lire(istream) Grille
-    }
-    class EcrivainFichierGrille {
-        +ecrire(Grille, string chemin) void
-        +ecrire(Grille, ostream) void
-    }
-    class ModeConsole {
-        -IEcrivainGrille ecrivain_
-        -int nbIterations_
-        -string dossierSortie_
-        +ModeConsole(IEcrivainGrille, int, string)
-        +executer(Jeu) void
-    }
-    class ModeGraphique {
-        -int delaiMs_
-        +ModeGraphique(int delaiMs)
-        +executer(Jeu) void
-    }
-    class Application {
-        -unique_ptr~ILecteurGrille~ lecteur_
-        -unique_ptr~IModeExecution~ mode_
-        +lancer(int argc, char** argv) int
-    }
-    class TestUnitaire {
-        +verifier(Grille initiale, Grille attendue, int n) bool
-    }
-
-    %% ===== Relations =====
-    Jeu *-- Grille : possède
-    Grille *-- "n" Cellule : possède
-    Cellule --> IEtatCellule : état courant
-    Jeu o-- IRegle : utilise
-
-    IEtatCellule <|.. EtatVivant
-    IEtatCellule <|.. EtatMort
-    IRegle <|.. RegleConway
-    ILecteurGrille <|.. LecteurFichierGrille
-    IEcrivainGrille <|.. EcrivainFichierGrille
-    IModeExecution <|.. ModeConsole
-    IModeExecution <|.. ModeGraphique
-
-    Application o-- ILecteurGrille
-    Application o-- IModeExecution
-    ModeConsole --> IEcrivainGrille
-    ModeConsole ..> Jeu
-    ModeGraphique ..> Jeu
-    TestUnitaire ..> Jeu
-    TestUnitaire ..> Grille
-    RegleConway ..> EtatVivant
-    RegleConway ..> EtatMort
+    EtatCellule <|-- EtatVivant
+    EtatCellule <|-- EtatMort
+    Regle <|-- RegleConway
+    ModeExecution <|-- ModeConsole
+    ModeExecution <|-- ModeGraphique
+    Cellule --> EtatCellule : etat_ et prochain_
+    Grille "1" *-- "many" Cellule
+    Jeu "1" *-- "1" Grille
+    Jeu "1" *-- "1" Regle
+    ModeConsole "1" *-- "1" EcrivainGrille
+    EtatCellule ..> Regle : interroge
+    ModeConsole ..> Jeu : fait avancer
+    ModeGraphique ..> Jeu : fait avancer
+    ModeGraphique ..> VueGrille : dessine avec
+    VueGrille ..> Grille : lit
+    LecteurGrille ..> Grille : construit
+    LecteurGrille ..> ErreurFormat : leve
+    EcrivainGrille ..> Grille : ecrit
